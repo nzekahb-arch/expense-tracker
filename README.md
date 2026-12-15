@@ -1,56 +1,162 @@
-# Welcome to your Expo app 👋
+# Expense Tracker App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A mobile Expense Tracker application built with **React Native, Expo and TypeScript**. The app provides a simple interface for viewing income and expenses, browsing transactions, and adding or editing transaction details.
 
-## Get started
+This project is being developed as part of the Mobile Development Mentorship Programme.
 
-1. Install dependencies
+## Features
 
-   ```bash
-   npm install
-   ```
+### Dashboard
+- Displays total balance, income and expenses.
+- Shows a list of recent transactions.
+- Uses reusable summary and transaction components.
 
-2. Start the app
+### Transactions
+- Displays transactions grouped by date.
+- Filter transactions by All, Income and Expense.
+- Open individual transaction details.
 
-   ```bash
-   npx expo start
-   ```
+### Transaction Details
+- Displays transaction amount, category, date, time, type and note.
+- Provides navigation to edit a transaction.
+- Includes a delete confirmation dialog.
 
-In the output, you'll find options to open the app in a
+### Add and Edit Transactions
+- Reusable form for adding and editing transactions.
+- Select Income or Expense.
+- Enter transaction amount and title.
+- Select a category.
+- Choose a transaction date.
+- Add an optional note.
+- Validate required fields before submission.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+### Other Screens
+- Budgets screen (placeholder).
+- Insights screen (placeholder).
+- Bottom tab navigation with a central Add Transaction button.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Technology Stack
 
-## Get a fresh project
+- **React Native** – Mobile application framework.
+- **Expo** – Development platform and tooling.
+- **TypeScript** – Programming language.
+- **Expo Router** – File-based navigation.
+- **React Hook Form** – Form handling.
+- **Zod** – Form validation.
+- **React Native DateTimePicker** – Date selection.
+- **Expo Vector Icons** – Icons.
+- **JSON Design Tokens** – Shared colours, typography, spacing and border radius values.
 
-When you're ready, run:
+## Project Structure
 
-```bash
-npm run reset-project
+```text
+expense-tracker/
+├── app/
+│   ├── (tabs)/
+│   │   ├── _layout.tsx
+│   │   ├── index.tsx
+│   │   ├── transactions.tsx
+│   │   ├── budgets.tsx
+│   │   └── insights.tsx
+│   ├── transaction/
+│   │   ├── new.tsx
+│   │   └── [id]/
+│   │       ├── index.tsx
+│   │       └── edit.tsx
+│   └── _layout.tsx
+├── components/
+│   ├── dashboard/
+│   │   └── TransactionItem.tsx
+│   └── transaction/
+│       └── TransactionForm.tsx
+├── constants/
+│   └── design-tokens.json
+├── data/
+│   ├── sample-transactions.ts
+│   └── sample-categories.ts
+├── theme/
+│   └── index.ts
+├── package.json
+└── README.md
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Architecture
 
-### Other setup steps
+The application uses Expo Router for navigation.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+- `app/` contains the application's screens and navigation layouts.
+- `app/(tabs)/` contains the main tab screens.
+- `app/transaction/` contains the Add, Details and Edit transaction routes.
+- `components/` contains reusable interface components.
+- `data/` contains sample transaction and category data.
+- `constants/` contains the shared design-token configuration.
+- `theme/` exposes shared design values used throughout the application.
 
-## Learn more
+The transaction form is shared between the Add and Edit screens to reduce code duplication. Sample data is used to display transactions and populate the screens.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Getting Started
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+### Prerequisites
 
-## Join the community
+- Node.js (LTS version recommended).
+- npm.
+- Visual Studio Code.
+- Expo Go on an Android device, or an Android emulator.
 
-Join our community of developers creating universal apps.
+### Installation
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Clone the repository:
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+```
+
+Navigate into the project folder:
+
+```bash
+cd expense-tracker
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+### Run the Application
+
+Start the Expo development server:
+
+```bash
+npx expo start
+```
+
+Scan the QR code using Expo Go on your Android device, or press `a` in the terminal to open the Android emulator.
+
+## Current Development Status
+
+This version covers the Week 1 and Week 2 development milestones:
+
+- Project setup and dashboard.
+- Shared theme and reusable components.
+- Transaction history and filtering.
+- Transaction details screen.
+- Add and Edit transaction forms.
+- Form validation and category/date pickers.
+- Bottom navigation and modal presentation.
+- Budgets and Insights placeholder screens.
+
+**Note:** The application currently uses sample data. Persistent storage, full transaction CRUD functionality and data-driven budget and insights features are planned for later development milestones.
+
+## Future Improvements
+
+- Implement state management.
+- Complete transaction creation, updating and deletion.
+- Add category management.
+- Store transactions using SQLite.
+- Implement budgets and spending insights.
+- Add automated tests.
+
+## Author
+
+Developed as part of the Mobile Development Mentorship Programme.

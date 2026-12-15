@@ -1,0 +1,119 @@
+{
+  "color": {
+    "primary": "#0F766E",
+    "primaryDark": "#115E59",
+    "primarySoft": "#CCFBF1",
+    "income": "#16A34A",
+    "incomeSoft": "#DCFCE7",
+    "expense": "#DC2626",
+    "expenseSoft": "#FEE2E2",
+    "warning": "#D97706",
+    "warningSoft": "#FEF3C7",
+    "ink": "#0F172A",
+    "text2": "#64748B",
+    "text3": "#94A3B8",
+    "border": "#E2E8F0",
+    "surface": "#FFFFFF",
+    "bg": "#F8FAFC",
+    "muted": "#F1F5F9"
+  },
+  "category": {
+    "Food": {
+      "color": "#F97316",
+      "ioniconRN": "IoFastFoodOutline"
+    },
+    "Transport": {
+      "color": "#3B82F6",
+      "ioniconRN": "IoCarOutline"
+    },
+    "Shopping": {
+      "color": "#EC4899",
+      "ioniconRN": "IoBagHandleOutline"
+    },
+    "Bills": {
+      "color": "#8B5CF6",
+      "ioniconRN": "IoReceiptOutline"
+    },
+    "Health": {
+      "color": "#06B6D4",
+      "ioniconRN": "IoMedkitOutline"
+    },
+    "Entertainment": {
+      "color": "#EAB308",
+      "ioniconRN": "IoFilmOutline"
+    },
+    "Education": {
+      "color": "#6366F1",
+      "ioniconRN": "IoSchoolOutline"
+    },
+    "Salary": {
+      "color": "#16A34A",
+      "ioniconRN": "IoCashOutline"
+    },
+    "Freelance": {
+      "color": "#0EA5E9",
+      "ioniconRN": "IoLaptopOutline"
+    },
+    "Gifts": {
+      "color": "#F43F5E",
+      "ioniconRN": "IoGiftOutline"
+    },
+    "Other": {
+      "color": "#64748B",
+      "ioniconRN": "IoEllipsisHorizontal"
+    }
+  },
+  "font": {
+    "family": "Inter",
+    "display": [
+      34,
+      42,
+      700
+    ],
+    "h1": [
+      24,
+      32,
+      700
+    ],
+    "h2": [
+      18,
+      26,
+      600
+    ],
+    "body": [
+      16,
+      24,
+      400
+    ],
+    "bodySm": [
+      14,
+      20,
+      400
+    ],
+    "label": [
+      14,
+      20,
+      600
+    ],
+    "caption": [
+      12,
+      16,
+      500
+    ]
+  },
+  "space": {
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "xxl": 32
+  },
+  "radius": {
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 20,
+    "full": 999
+  }
+}
