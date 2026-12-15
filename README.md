@@ -51,34 +51,20 @@ This project is being developed as part of the Mobile Development Mentorship Pro
 
 ```text
 expense-tracker/
-├── app/
-│   ├── (tabs)/
-│   │   ├── _layout.tsx
-│   │   ├── index.tsx
-│   │   ├── transactions.tsx
-│   │   ├── budgets.tsx
-│   │   └── insights.tsx
-│   ├── transaction/
-│   │   ├── new.tsx
-│   │   └── [id]/
-│   │       ├── index.tsx
-│   │       └── edit.tsx
-│   └── _layout.tsx
-├── components/
-│   ├── dashboard/
-│   │   └── TransactionItem.tsx
-│   └── transaction/
-│       └── TransactionForm.tsx
-├── constants/
-│   └── design-tokens.json
-├── data/
-│   ├── sample-transactions.ts
-│   └── sample-categories.ts
-├── theme/
-│   └── index.ts
+├── src/
+│   ├── app/
+│   ├── components/
+│   │   ├── dashboard/
+│   │   ├── navigation/
+│   │   └── transaction/
+│   ├── constants/
+│   │   └── design-tokens.json
+│   ├── data/
+│   ├── theme/
+│   └── transactions/
 ├── package.json
 └── README.md
-```
+   ```
 
 ## Architecture
 
@@ -108,7 +94,7 @@ The transaction form is shared between the Add and Edit screens to reduce code d
 Clone the repository:
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/nzekahb-arch/expense-tracker.git
 ```
 
 Navigate into the project folder:
@@ -160,3 +146,4 @@ This version covers the Week 1 and Week 2 development milestones:
 ## Author
 
 Developed as part of the Mobile Development Mentorship Programme.
+
