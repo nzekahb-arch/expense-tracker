@@ -1,14 +1,28 @@
-
-
-import { Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
+import {
+  Pressable,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
-
-import { ProgressBar, SectionHeader, StatCard, SummaryCard, TransactionItem } from "../../components/dashboard";
-
-
+import {
+  ProgressBar,
+  SectionHeader,
+  StatCard,
+  SummaryCard,
+  TransactionItem,
+} from "../../components/dashboard";
+import { monthTotals } from "../../components/transaction/selectors";
+import { useBudgets } from "../../stores/budgetStore";
+import { useCategories } from "../../stores/categoryStore";
+import { useSettings } from "../../stores/settingsStore";
+import { useTransactions } from "../../stores/transactionStore";
 import { colors, radius, spacing, typography } from "../../theme";
 
 // DASHBOARD SCREEN
@@ -16,110 +30,109 @@ import { colors, radius, spacing, typography } from "../../theme";
 export default function DashboardScreen() {
   const router = useRouter();
 
-  // Dashboard sample data
-  const dashboard = {
-    name: "Bonaventure",
-    balance: "₦245,000",
-    month: "December 2026",
-    netChange: "+₦245,000 net this month",
+  const getGreeting = () => {
+    const hour = new Date().getHours();
 
-    income: "₦310,000",
-    expenses: "₦65,000",
+    if (hour >= 5 && hour < 12) {
+      return "Good morning";
+    }
 
-    budgetSpent: 65000,
-    budgetLimit: 150000,
+    if (hour >= 12 && hour < 17) {
+      return "Good afternoon";
+    }
 
-    transactions: [
-      {
-        id: "1",
-        title: "Weekly groceries",
-        category: "Food",
-        time: "10:24",
-        amount: "₦12,500",
-        type: "expense" as const,
-        icon: "fast-food-outline" as const,
-        iconColor: "#F97316",
-        iconBackground: "#FFF0E5",
-      },
-      {
-        id: "2",
-        title: "Ride to office",
-        category: "Transport",
-        time: "08:10",
-        amount: "₦4,800",
-        type: "expense" as const,
-        icon: "car-outline" as const,
-        iconColor: "#3B82F6",
-        iconBackground: "#E5F0FF",
-      },
-      {
-        id: "3",
-        title: "December salary",
-        category: "Salary",
-        time: "17:45",
-        amount: "₦310,000",
-        type: "income" as const,
-        icon: "cash-outline" as const,
-        iconColor: colors.income,
-        iconBackground: colors.incomeSoft,
-      },
-    ],
+    if (hour >= 17) {
+      return "Good evening";
+    }
+
+    return "Hello";
   };
 
-  const budgetPercentage =
-    dashboard.budgetSpent / dashboard.budgetLimit;
+  const [greeting, setGreeting] = useState(getGreeting);
 
-  const remainingBudget =
-    dashboard.budgetLimit - dashboard.budgetSpent;
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setGreeting(getGreeting());
+    }, 60000);
 
-  const formatMoney = (amount: number) =>
-    `₦${amount.toLocaleString("en-NG")}`;
+    return () => clearInterval(interval);
+  }, []);
+
+  const profileName = useSettings((state) => state.name);
+
+  const transactions = useTransactions((state) => state.items);
+  const categories = useCategories((state) => state.items);
+  const budgets = useBudgets((state) => state.items);
+
+  const now = new Date();
+
+  const currentMonth = `${now.getFullYear()}-${String(
+    now.getMonth() + 1,
+  ).padStart(2, "0")}`;
+
+  const totals = monthTotals(transactions, currentMonth);
+
+  const monthLabel = now.toLocaleDateString("en-NG", {
+    month: "long",
+    year: "numeric",
+  });
+
+  const formatMoney = (amount: number) => `₦${amount.toLocaleString("en-NG")}`;
+
+  const balanceLabel = `${
+    totals.balance < 0 ? "-₦" : "₦"
+  }${Math.abs(totals.balance).toLocaleString("en-NG")}`;
+
+  const netChange = `${
+    totals.balance >= 0 ? "+" : "-"
+  }${formatMoney(Math.abs(totals.balance))} net this month`;
+
+  const monthlyBudget = budgets.find(
+    (budget) => budget.month === currentMonth && budget.categoryId === "all",
+  );
+
+  const budgetLimit = monthlyBudget?.amount ?? 0;
+  const budgetSpent = totals.expenses;
+
+  const budgetPercentage = budgetLimit > 0 ? budgetSpent / budgetLimit : 0;
+
+  const remainingBudget = budgetLimit - budgetSpent;
+
+  const recentTransactions = [...transactions]
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 3);
 
   return (
-    <SafeAreaView
-      style={styles.safeArea}
-      edges={["top"]}
-    >
-      <StatusBar
-        barStyle="dark-content"
-      />
+    <SafeAreaView style={styles.safeArea} edges={["top"]}>
+      <StatusBar barStyle="dark-content" />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-
         {/* 1. DASHBOARD HEADER */}
 
         <View style={styles.header}>
           <View>
-            <Text style={styles.greeting}>
-              Good morning
-            </Text>
+            <Text style={styles.greeting}>{greeting}</Text>
 
-            <Text style={styles.userName}>
-              {dashboard.name}
-            </Text>
+            <Text style={styles.userName}>{profileName}</Text>
           </View>
 
           <Pressable
             style={styles.settingsButton}
             onPress={() => router.push("./settings")}
           >
-            <Ionicons
-              name="settings-outline"
-              size={27}
-              color={colors.ink}
-            />
+            <Ionicons name="settings-outline" size={27} color={colors.ink} />
           </Pressable>
         </View>
 
         {/* 2. TOTAL BALANCE */}
 
         <SummaryCard
-          balance={dashboard.balance}
-          month={dashboard.month}
-          caption={dashboard.netChange}
+          balance={balanceLabel}
+          month={monthLabel}
+          caption={netChange}
         />
 
         {/* 3. INCOME AND EXPENSES */}
@@ -127,13 +140,13 @@ export default function DashboardScreen() {
         <View style={styles.statsContainer}>
           <StatCard
             label="Income"
-            amount={dashboard.income}
+            amount={formatMoney(totals.income)}
             kind="income"
           />
 
           <StatCard
             label="Expenses"
-            amount={dashboard.expenses}
+            amount={formatMoney(totals.expenses)}
             kind="expense"
           />
         </View>
@@ -142,27 +155,34 @@ export default function DashboardScreen() {
 
         <View style={styles.budgetCard}>
           <View style={styles.budgetHeader}>
-            <Text style={styles.budgetTitle}>
-              Monthly budget
-            </Text>
+            <Text style={styles.budgetTitle}>Monthly budget</Text>
 
             <Text style={styles.budgetPercentage}>
-              {Math.round(budgetPercentage * 100)}% used
+              {budgetLimit > 0
+                ? `${Math.round(budgetPercentage * 100)}% used`
+                : "No budget set"}
             </Text>
           </View>
 
           <ProgressBar value={budgetPercentage} />
 
-          <Text style={styles.budgetDescription}>
-            <Text style={styles.budgetSpent}>
-              {formatMoney(dashboard.budgetSpent)}
-            </Text>
+          {budgetLimit > 0 ? (
+            <>
+              <Text style={styles.budgetSpent}>{formatMoney(budgetSpent)}</Text>
 
+              <Text style={styles.secondaryText}>
+                {" "}
+                of {formatMoney(budgetLimit)} ·{" "}
+                {remainingBudget >= 0
+                  ? `${formatMoney(remainingBudget)} left`
+                  : `${formatMoney(Math.abs(remainingBudget))} over`}
+              </Text>
+            </>
+          ) : (
             <Text style={styles.secondaryText}>
-              {" "}of {formatMoney(dashboard.budgetLimit)}
-              {" "}· {formatMoney(remainingBudget)} left
+              Set an overall monthly budget to track your spending.
             </Text>
-          </Text>
+          )}
         </View>
 
         {/* 5. RECENT TRANSACTIONS */}
@@ -175,25 +195,51 @@ export default function DashboardScreen() {
           />
 
           <View style={styles.transactionsCard}>
-            {dashboard.transactions.map((transaction) => (
-              <TransactionItem
-                key={transaction.id}
-                title={transaction.title}
-                category={transaction.category}
-                time={transaction.time}
-                amount={transaction.amount}
-                type={transaction.type}
-                icon={transaction.icon}
-                iconColor={transaction.iconColor}
-                iconBackground={transaction.iconBackground}
-                onPress={() =>
-                  router.push(`../transaction/${transaction.id}`)
-                }
-              />
-            ))}
+            {recentTransactions.length === 0 ? (
+              <Text
+                style={{
+                  ...typography.bodySm,
+                  color: colors.text2,
+                  padding: spacing.lg,
+                }}
+              >
+                No transactions yet.
+              </Text>
+            ) : (
+              recentTransactions.map((transaction) => {
+                const category = categories.find(
+                  (item) => item.id === transaction.categoryId,
+                );
+
+                return (
+                  <TransactionItem
+                    key={transaction.id}
+                    title={transaction.title}
+                    category={category?.name ?? "Other"}
+                    time={new Date(transaction.date).toLocaleTimeString(
+                      "en-NG",
+                      {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      },
+                    )}
+                    amount={formatMoney(transaction.amount)}
+                    type={transaction.type}
+                    icon={
+                      (category?.icon ??
+                        "pricetag-outline") as keyof typeof Ionicons.glyphMap
+                    }
+                    iconColor={category?.color ?? colors.primary}
+                    iconBackground={colors.primarySoft}
+                    onPress={() =>
+                      router.push(`../transaction/${transaction.id}`)
+                    }
+                  />
+                );
+              })
+            )}
           </View>
         </View>
-
       </ScrollView>
     </SafeAreaView>
   );

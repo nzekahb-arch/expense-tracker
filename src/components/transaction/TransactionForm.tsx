@@ -1,5 +1,3 @@
-
-import { sampleCategories } from "@/data/sample-categories";
 import { colors, radius, spacing, typography } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -7,46 +5,18 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
-    Modal,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
-import { z } from "zod";
-
-
-const transactionSchema = z.object({
-  type: z.enum(["expense", "income"]),
-  amount: z
-    .string()
-    .regex(/^\d+$/, "Enter an amount greater than 0")
-    .refine(
-      (value) => Number(value) > 0,
-      "Enter an amount greater than 0"
-    )
-    .refine(
-      (value) => Number(value) <= 100_000_000,
-      "Amount is too large"
-    ),
-  title: z
-    .string()
-    .trim()
-    .min(2, "Add a short title (2–40 characters)")
-    .max(40, "Add a short title (2–40 characters)"),
-  categoryId: z.string().min(1, "Choose a category"),
-  date: z.date().refine(
-    (value) => value <= new Date(),
-    "Date can't be in the future"
-  ),
-  note: z.string().max(120, "Keep notes under 120 characters"),
-});
-
-type FormValues = z.infer<typeof transactionSchema>;
-
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useCategories } from "../../stores/categoryStore";
+import { transactionSchema, type FormValues } from "./validation";
 
 type TransactionFormProps = {
   onSave: (values: FormValues) => void;
@@ -78,240 +48,243 @@ export default function TransactionForm({
     },
   });
 
+  const categories = useCategories((state) => state.items);
+
   const [type, setType] = useState<"expense" | "income">(
-    initialValues?.type ?? "expense"
+    initialValues?.type ?? "expense",
   );
   const [category, setCategory] = useState(
-    sampleCategories.find(
-      (item) => item.id === initialValues?.categoryId
-    )?.name ?? ""
+    categories.find((item) => item.id === initialValues?.categoryId)?.name ??
+      "",
   );
   const [categoryModalVisible, setCategoryModalVisible] = useState(false);
-  const [date, setDate] = useState(
-    initialValues?.date ?? new Date()
-  );
+  const [date, setDate] = useState(initialValues?.date ?? new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
 
-  const filteredCategories = sampleCategories.filter(
-    (item) => item.type === type
-  );
+  const filteredCategories = categories.filter((item) => item.type === type);
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.label}>Type</Text>
+    <SafeAreaView style={styles.safeArea}>
+      <ScrollView contentContainerStyle={styles.container}>
+        <Text style={styles.label}>Type</Text>
 
-      <View style={styles.segmentContainer}>
-        <Pressable
-          style={[
-            styles.segment,
-            type === "expense" && styles.selectedSegment,
-          ]}
-          onPress={() => {
-            setType("expense");
-            setValue("type", "expense");
-            setCategory("");
-            setValue("categoryId", "");
-          }}
-        >
-          <Text
+        <View style={styles.segmentContainer}>
+          <Pressable
             style={[
-              styles.segmentText,
-              type === "expense" && styles.selectedText,
+              styles.segment,
+              type === "expense" && styles.selectedSegment,
             ]}
-          >
-            Expense
-          </Text>
-        </Pressable>
-
-        <Pressable
-          style={[
-            styles.segment,
-            type === "income" && styles.selectedSegment,
-          ]}
-          onPress={() => {
-            setType("income");
-            setValue("type", "income");
-            setCategory("");
-            setValue("categoryId", "");
-          }}
-        >
-          <Text
-            style={[
-              styles.segmentText,
-              type === "income" && styles.selectedText,
-            ]}
-          >
-            Income
-          </Text>
-        </Pressable>
-      </View>
-
-      <Text style={styles.label}>Amount</Text>
-      <Controller
-        control={control}
-        name="amount"
-        render={({ field: { value, onChange, onBlur } }) => (
-          <TextInput
-            style={styles.input}
-            placeholder="Enter amount"
-            placeholderTextColor={colors.text3}
-            keyboardType="number-pad"
-            value={value}
-            onChangeText={onChange}
-            onBlur={onBlur}
-          />
-        )}
-      />
-      {errors.amount && (
-        <Text style={styles.errorText}>{errors.amount.message}</Text>
-      )}
-
-      <Text style={styles.label}>Title</Text>
-      <Controller
-        control={control}
-        name="title"
-        render={({ field: { value, onChange, onBlur } }) => (
-          <TextInput
-            style={styles.input}
-            placeholder="What was this transaction for?"
-            placeholderTextColor={colors.text3}
-            value={value}
-            onChangeText={onChange}
-            onBlur={onBlur}
-            maxLength={40}
-          />
-        )}
-      />
-      {errors.title && (
-        <Text style={styles.errorText}>{errors.title.message}</Text>
-      )}
-
-      <Text style={styles.label}>Category</Text>
-
-<Pressable
-  style={[styles.input, styles.categoryField]}
-  onPress={() => setCategoryModalVisible(true)}
->
-  <Text style={{ color: category ? colors.ink : colors.text3 }}>
-    {category || "Select a category"}
-  </Text>
-
-  <Ionicons name="chevron-down" size={20} color={colors.text2} />
-</Pressable>
-
-{errors.categoryId && (
-  <Text style={styles.errorText}>
-    {errors.categoryId.message}
-  </Text>
-)}
-
-<Modal
-  visible={categoryModalVisible}
-  transparent
-  animationType="slide"
-  onRequestClose={() => setCategoryModalVisible(false)}
->
-  <View style={styles.modalOverlay}>
-    <View style={styles.modalContent}>
-      <Text style={styles.modalTitle}>Select category</Text>
-
-      <View style={styles.categoryGrid}>
-        {filteredCategories.map((item) => (
-          <TouchableOpacity
-            key={item.id}
-            style={styles.categoryOption}
             onPress={() => {
-              setCategory(item.name);
-              setValue("categoryId", item.id);
-              setCategoryModalVisible(false);
+              setType("expense");
+              setValue("type", "expense");
+              setCategory("");
+              setValue("categoryId", "");
             }}
           >
-            <Text style={styles.categoryName}>{item.name}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+            <Text
+              style={[
+                styles.segmentText,
+                type === "expense" && styles.selectedText,
+              ]}
+            >
+              Expense
+            </Text>
+          </Pressable>
 
-      <Pressable onPress={() => setCategoryModalVisible(false)}>
-        <Text style={styles.cancelText}>Cancel</Text>
-      </Pressable>
-    </View>
-  </View>
-</Modal>
+          <Pressable
+            style={[
+              styles.segment,
+              type === "income" && styles.selectedSegment,
+            ]}
+            onPress={() => {
+              setType("income");
+              setValue("type", "income");
+              setCategory("");
+              setValue("categoryId", "");
+            }}
+          >
+            <Text
+              style={[
+                styles.segmentText,
+                type === "income" && styles.selectedText,
+              ]}
+            >
+              Income
+            </Text>
+          </Pressable>
+        </View>
 
+        <Text style={styles.label}>Amount</Text>
+        <Controller
+          control={control}
+          name="amount"
+          render={({ field: { value, onChange, onBlur } }) => (
+            <TextInput
+              style={styles.input}
+              placeholder="Enter amount"
+              placeholderTextColor={colors.text3}
+              keyboardType="number-pad"
+              value={value}
+              onChangeText={onChange}
+              onBlur={onBlur}
+            />
+          )}
+        />
+        {errors.amount && (
+          <Text style={styles.errorText}>{errors.amount.message}</Text>
+        )}
 
-<Text style={styles.label}>Date</Text>
+        <Text style={styles.label}>Title</Text>
+        <Controller
+          control={control}
+          name="title"
+          render={({ field: { value, onChange, onBlur } }) => (
+            <TextInput
+              style={styles.input}
+              placeholder="What was this transaction for?"
+              placeholderTextColor={colors.text3}
+              value={value}
+              onChangeText={onChange}
+              onBlur={onBlur}
+              maxLength={40}
+            />
+          )}
+        />
+        {errors.title && (
+          <Text style={styles.errorText}>{errors.title.message}</Text>
+        )}
 
-<Pressable
-  style={[styles.input, styles.categoryField]}
-  onPress={() => setShowDatePicker(true)}
->
-  <Text style={{ color: colors.ink }}>
-    {date.toLocaleDateString("en-GB", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    })}
-  </Text>
+        <Text style={styles.label}>Category</Text>
 
-  <Ionicons name="calendar-outline" size={20} color={colors.text2} />
-</Pressable>
+        <Pressable
+          style={[styles.input, styles.categoryField]}
+          onPress={() => setCategoryModalVisible(true)}
+        >
+          <Text style={{ color: category ? colors.ink : colors.text3 }}>
+            {category || "Select a category"}
+          </Text>
 
-{errors.date && (
-  <Text style={styles.errorText}>{errors.date.message}</Text>
-)}
+          <Ionicons name="chevron-down" size={20} color={colors.text2} />
+        </Pressable>
 
-{showDatePicker && (
-  <DateTimePicker
-    value={date}
-    mode="date"
-    display="default"
-    maximumDate={new Date()}
-    onChange={(_event, selectedDate) => {
-      setShowDatePicker(false);
+        {errors.categoryId && (
+          <Text style={styles.errorText}>{errors.categoryId.message}</Text>
+        )}
 
-      if (selectedDate) {
-        setDate(selectedDate);
-        setValue("date", selectedDate);
-      }
-    }}
-  />
-)}
+        <Modal
+          visible={categoryModalVisible}
+          transparent
+          animationType="slide"
+          onRequestClose={() => setCategoryModalVisible(false)}
+        >
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalContent}>
+              <Text style={styles.modalTitle}>Select category</Text>
 
-<Text style={styles.label}>Note (optional)</Text>
+              <View style={styles.categoryGrid}>
+                {filteredCategories.map((item) => (
+                  <TouchableOpacity
+                    key={item.id}
+                    style={styles.categoryOption}
+                    onPress={() => {
+                      setCategory(item.name);
+                      setValue("categoryId", item.id);
+                      setCategoryModalVisible(false);
+                    }}
+                  >
+                    <Ionicons
+                      name={item.icon as keyof typeof Ionicons.glyphMap}
+                      size={28}
+                      color={item.color}
+                    />
+                    <Text style={styles.categoryName}>{item.name}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
 
-<Controller
-  control={control}
-  name="note"
-  render={({ field }) => (
-    <TextInput
-      style={[styles.input, styles.noteInput]}
-      placeholder="Add a note about this transaction"
-      placeholderTextColor={colors.text3}
-      value={field.value}
-      onChangeText={field.onChange}
-      onBlur={field.onBlur}
-      maxLength={120}
-      multiline
-    />
-  )}
-/>
+              <Pressable onPress={() => setCategoryModalVisible(false)}>
+                <Text style={styles.cancelText}>Cancel</Text>
+              </Pressable>
+            </View>
+          </View>
+        </Modal>
 
-<Text style={styles.characterCount}>
-  {watch("note").length}/120
-</Text>
+        <Text style={styles.label}>Date</Text>
 
-<Pressable
-  style={styles.saveButton}
-  onPress={() => {
-    handleSubmit(onSave)();
-  }}
->
-  <Text style={styles.saveButtonText}>{buttonLabel}</Text>
-</Pressable>
-    </ScrollView>
-  );}
+        <Pressable
+          style={[styles.input, styles.categoryField]}
+          onPress={() => setShowDatePicker(true)}
+        >
+          <Text style={{ color: colors.ink }}>
+            {date.toLocaleDateString("en-GB", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            })}
+          </Text>
 
+          <Ionicons name="calendar-outline" size={20} color={colors.text2} />
+        </Pressable>
+
+        {errors.date && (
+          <Text style={styles.errorText}>{errors.date.message}</Text>
+        )}
+
+        {showDatePicker && (
+          <DateTimePicker
+            value={date}
+            mode="date"
+            display="default"
+            maximumDate={new Date()}
+            onChange={(_event, selectedDate) => {
+              setShowDatePicker(false);
+
+              if (selectedDate) {
+                setDate(selectedDate);
+                setValue("date", selectedDate);
+              }
+            }}
+          />
+        )}
+
+        <Text style={styles.label}>Note (optional)</Text>
+
+        <Controller
+          control={control}
+          name="note"
+          render={({ field }) => (
+            <TextInput
+              style={[styles.input, styles.noteInput]}
+              placeholder="Add a note about this transaction"
+              placeholderTextColor={colors.text3}
+              value={field.value}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
+              maxLength={120}
+              multiline
+            />
+          )}
+        />
+
+        <Text style={styles.characterCount}>{watch("note").length}/120</Text>
+
+        <Pressable
+          style={styles.saveButton}
+          onPress={() => {
+            handleSubmit(onSave)();
+          }}
+        >
+          <Text style={styles.saveButtonText}>{buttonLabel}</Text>
+        </Pressable>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.bg,
+  },
   container: {
     flexGrow: 1,
     backgroundColor: colors.bg,
@@ -418,20 +391,16 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   saveButton: {
-  height: 52,
-  backgroundColor: colors.primary,
-  borderRadius: 14,
-  alignItems: "center",
-  justifyContent: "center",
-  marginTop: spacing.xl,
-  marginBottom: spacing.xl,
-},
-saveButtonText: {
-  ...typography.label,
-  color: colors.surface,
-},
-
+    height: 52,
+    backgroundColor: colors.primary,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: spacing.xl,
+    marginBottom: spacing.xl,
+  },
+  saveButtonText: {
+    ...typography.label,
+    color: colors.surface,
+  },
 });
-
-
-

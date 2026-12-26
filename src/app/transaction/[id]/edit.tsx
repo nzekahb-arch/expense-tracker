@@ -1,18 +1,21 @@
 
 import TransactionForm from "@/components/transaction/TransactionForm";
-import { sampleCategories } from "@/data/sample-categories";
+import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { StyleSheet, Text, View } from "react-native";
-import { sampleTransactions } from "../../../data/sample-transactions";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useTransactions } from "../../../stores/transactionStore";
 import { colors, spacing, typography } from "../../../theme";
 
 export default function EditTransactionScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
 
-  const transaction = sampleTransactions.find(
-    (item) => item.id === id
-  );
+  const transactions = useTransactions((state) => state.items);
+const editTransaction = useTransactions((state) => state.edit);
+
+
+const transaction = transactions.find((item) => item.id === id);
 
   if (!transaction) {
     return (
@@ -25,36 +28,46 @@ export default function EditTransactionScreen() {
     );
   }
 
-  return (
-    <View style={styles.container}>
+ return (
+  <SafeAreaView style={styles.container}>
+    <View style={styles.headerRow}>
+      <Pressable
+        style={styles.backButton}
+        onPress={() => router.back()}
+      >
+        <Ionicons name="chevron-back" size={24} color={colors.ink} />
+      </Pressable>
+
       <Text style={styles.title}>Edit transaction</Text>
+    </View>
 
       <TransactionForm
         initialValues={{
-          type: transaction.type,
-          amount: String(transaction.amount),
-          title: transaction.title,
-          categoryId:
-            sampleCategories.find(
-              (item) => item.name === transaction.category
-            )?.id ?? "",
-          date: new Date(),
-          note: transaction.note ?? "",
-        }}
+  type: transaction.type,
+  amount: String(transaction.amount),
+  title: transaction.title,
+  categoryId: transaction.categoryId,
+  date: new Date(transaction.date),
+  note: transaction.note ?? "",
+}}
         buttonLabel="Update transaction"
         onSave={(values) => {
-          console.log({
-            ...values,
-            amount: Number(values.amount),
-            id: transaction.id,
-          });
+  editTransaction({
+    id: transaction.id,
+    type: values.type,
+    title: values.title.trim(),
+    amount: Number(values.amount),
+    categoryId: values.categoryId,
+    date: values.date.toISOString(),
+    note: values.note.trim() || null,
+  });
 
-          router.back();
-        }}
+  router.back();
+}}
       />
 
       
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -74,4 +87,20 @@ const styles = StyleSheet.create({
     color: colors.primary,
     marginTop: spacing.xl,
   },
+  headerRow: {
+  flexDirection: "row",
+  alignItems: "center",
+  columnGap: spacing.lg,
+  marginBottom: spacing.xl,
+},
+backButton: {
+  width: 44,
+  height: 44,
+  justifyContent: "center",
+  alignItems: "center",
+  backgroundColor: colors.surface,
+  borderWidth: 1,
+  borderColor: colors.border,
+  borderRadius: 12,
+},
 });

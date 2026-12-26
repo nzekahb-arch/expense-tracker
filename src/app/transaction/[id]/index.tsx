@@ -1,18 +1,25 @@
-
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
-import { sampleTransactions } from "../../../data/sample-transactions";
+
+import { Ionicons } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useCategories } from "../../../stores/categoryStore";
+import { useTransactions } from "../../../stores/transactionStore";
 import { colors, radius, spacing, typography } from "../../../theme";
+
+
 
 export default function TransactionDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
 
-  const transaction = sampleTransactions.find(
-    (item) => item.id === id
-  );
+  const transactions = useTransactions((state) => state.items);
+  const categories = useCategories((state) => state.items);
+  const removeTransaction = useTransactions((state) => state.remove);
+
+  const transaction = transactions.find((item) => item.id === id);
 
   if (!transaction) {
     return (
@@ -27,9 +34,30 @@ export default function TransactionDetailsScreen() {
 
   const isIncome = transaction.type === "income";
 
+  const categoryName =
+    categories.find((item) => item.id === transaction.categoryId)?.name ??
+    "Other";
+
+  const formattedDate = new Date(
+    `${transaction.date.slice(0, 10)}T00:00:00`
+  ).toLocaleDateString("en-NG", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.heading}>Transaction Details</Text>
+    <SafeAreaView style={styles.container}>
+  <View style={styles.headerRow}>
+    <Pressable
+      style={styles.backButton}
+      onPress={() => router.back()}
+    >
+      <Ionicons name="chevron-back" size={24} color={colors.ink} />
+    </Pressable>
+
+    <Text style={styles.heading}>Transaction Details</Text>
+  </View>
 
       <View style={styles.amountCard}>
         <Text style={styles.label}>Amount</Text>
@@ -42,73 +70,72 @@ export default function TransactionDetailsScreen() {
           {isIncome ? "+" : "-"}₦
           {transaction.amount.toLocaleString("en-NG")}
         </Text>
-        <Text style={styles.category}>{transaction.category}</Text>
+        <Text style={styles.category}>{categoryName}</Text>
       </View>
 
       <View style={styles.detailsCard}>
         <DetailRow label="Title" value={transaction.title} />
-        <DetailRow label="Category" value={transaction.category} />
-        <DetailRow label="Date" value={transaction.date} />
-        <DetailRow label="Time" value={transaction.time} />
+        <DetailRow label="Category" value={categoryName} />
+        <DetailRow label="Date" value={formattedDate} />
         <DetailRow
           label="Type"
           value={isIncome ? "Income" : "Expense"}
         />
-        <DetailRow label="Note" value={transaction.note} />
+        <DetailRow label="Note" value={transaction.note ?? "—"} />
       </View>
 
       <Text
-  style={styles.back}
-  onPress={() => router.push(`/transaction/${id}/edit`)}
->
-  Edit transaction
-</Text>
+        style={styles.back}
+        onPress={() => router.push(`/transaction/${id}/edit`)}
+      >
+        Edit transaction
+      </Text>
 
       <Text style={styles.back} onPress={() => router.back()}>
         Go back
       </Text>
 
+      <Pressable onPress={() => setDeleteModalVisible(true)}>
+        <Text style={styles.deleteButton}>Delete transaction</Text>
+      </Pressable>
 
-<Pressable onPress={() => setDeleteModalVisible(true)}>
-  <Text style={styles.deleteButton}>Delete transaction</Text>
-</Pressable>
+      <Modal
+        visible={deleteModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setDeleteModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Delete transaction?</Text>
 
-<Modal
-  visible={deleteModalVisible}
-  transparent
-  animationType="fade"
-  onRequestClose={() => setDeleteModalVisible(false)}
->
-  <View style={styles.modalOverlay}>
-    <View style={styles.modalContent}>
-      <Text style={styles.modalTitle}>Delete transaction?</Text>
+            <Text style={styles.modalMessage}>
+              Are you sure you want to delete this transaction?
+            </Text>
 
-      <Text style={styles.modalMessage}>
-        Are you sure you want to delete this transaction?
-      </Text>
+            <View style={styles.modalActions}>
+              <Pressable
+                style={styles.cancelButton}
+                onPress={() => setDeleteModalVisible(false)}
+              >
+                <Text style={styles.cancelText}>Cancel</Text>
+              </Pressable>
 
-      <View style={styles.modalActions}>
-        <Pressable
-          style={styles.cancelButton}
-          onPress={() => setDeleteModalVisible(false)}
-        >
-          <Text style={styles.cancelText}>Cancel</Text>
-        </Pressable>
-
-        <Pressable
-          style={styles.confirmButton}
-          onPress={() => setDeleteModalVisible(false)}
-        >
-          <Text style={styles.confirmText}>Delete</Text>
-        </Pressable>
-      </View>
-    </View>
-  </View>
-</Modal>
-
-    </View>
-
-    
+              <Pressable
+                style={styles.confirmButton}
+                onPress={() => {
+  removeTransaction(transaction.id);
+  setDeleteModalVisible(false);
+  router.back();
+}}
+              >
+                <Text style={styles.confirmText}>Delete</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    </SafeAreaView>
   );
 }
 
@@ -186,7 +213,6 @@ const styles = StyleSheet.create({
     color: colors.primary,
     marginTop: spacing.xl,
   },
-
   deleteButton: {
     ...typography.label,
     color: colors.expense,
@@ -240,5 +266,16 @@ const styles = StyleSheet.create({
     ...typography.label,
     color: colors.surface,
   },
-
+  headerRow: {
+  flexDirection: "row",
+  alignItems: "center",
+  marginBottom: spacing.xl,
+  gap: spacing.md,
+},
+backButton: {
+  width: 40,
+  height: 40,
+  justifyContent: "center",
+  alignItems: "center",
+},
 });

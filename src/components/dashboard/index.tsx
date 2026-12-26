@@ -1,11 +1,10 @@
-
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors, radius, spacing, typography } from "../../theme";
+import { budgetProgressColor } from "../transaction/budgetSelectors";
 
 // 1. SUMMARY CARD
-
 
 type SummaryCardProps = {
   balance: string;
@@ -13,20 +12,14 @@ type SummaryCardProps = {
   caption: string;
 };
 
-export function SummaryCard({
-  balance,
-  month,
-  caption,
-}: SummaryCardProps) {
+export function SummaryCard({ balance, month, caption }: SummaryCardProps) {
   return (
     <View style={styles.summaryCard}>
       <View style={styles.summaryDecorationOne} />
       <View style={styles.summaryDecorationTwo} />
 
       <View style={styles.summaryTop}>
-        <Text style={styles.summaryLabel}>
-          Total balance
-        </Text>
+        <Text style={styles.summaryLabel}>Total balance</Text>
 
         <View style={styles.monthBadge}>
           <Text style={styles.monthText}>{month}</Text>
@@ -35,16 +28,12 @@ export function SummaryCard({
 
       <Text style={styles.balanceAmount}>{balance}</Text>
 
-      <Text style={styles.summaryCaption}>
-        {caption}
-      </Text>
+      <Text style={styles.summaryCaption}>{caption}</Text>
     </View>
   );
 }
 
-
 // 2. STAT CARD
-
 
 type StatCardProps = {
   label: string;
@@ -52,11 +41,7 @@ type StatCardProps = {
   kind: "income" | "expense";
 };
 
-export function StatCard({
-  label,
-  amount,
-  kind,
-}: StatCardProps) {
+export function StatCard({ label, amount, kind }: StatCardProps) {
   const isIncome = kind === "income";
 
   return (
@@ -75,9 +60,7 @@ export function StatCard({
           <Ionicons
             name={isIncome ? "arrow-down" : "arrow-up"}
             size={24}
-            color={
-              isIncome ? colors.income : colors.expense
-            }
+            color={isIncome ? colors.income : colors.expense}
           />
         </View>
 
@@ -88,9 +71,7 @@ export function StatCard({
         style={[
           styles.statAmount,
           {
-            color: isIncome
-              ? colors.income
-              : colors.expense,
+            color: isIncome ? colors.income : colors.expense,
           },
         ]}
       >
@@ -119,9 +100,7 @@ export function SectionHeader({
 
       {actionLabel && (
         <Pressable onPress={onAction}>
-          <Text style={styles.sectionAction}>
-            {actionLabel}
-          </Text>
+          <Text style={styles.sectionAction}>{actionLabel}</Text>
         </Pressable>
       )}
     </View>
@@ -137,13 +116,7 @@ type ProgressBarProps = {
 export function ProgressBar({ value }: ProgressBarProps) {
   const progress = Math.min(Math.max(value, 0), 1);
 
-  const progressColor =
-    value > 1
-      ? colors.expense
-      : value >= 0.8
-      ? colors.warning
-      : colors.primary;
-
+  const progressColor = budgetProgressColor(value);
   return (
     <View style={styles.progressTrack}>
       <View
@@ -185,27 +158,15 @@ export function TransactionItem({
   onPress,
 }: TransactionItemProps) {
   return (
-    <Pressable
-      style={styles.transactionRow}
-      onPress={onPress}
-    >
+    <Pressable style={styles.transactionRow} onPress={onPress}>
       <View
-        style={[
-          styles.transactionIcon,
-          { backgroundColor: iconBackground },
-        ]}
+        style={[styles.transactionIcon, { backgroundColor: iconBackground }]}
       >
-        <Ionicons
-          name={icon}
-          size={28}
-          color={iconColor}
-        />
+        <Ionicons name={icon} size={28} color={iconColor} />
       </View>
 
       <View style={styles.transactionInfo}>
-        <Text style={styles.transactionTitle}>
-          {title}
-        </Text>
+        <Text style={styles.transactionTitle}>{title}</Text>
 
         <Text style={styles.transactionSubtitle}>
           {category} · {time}
@@ -216,14 +177,12 @@ export function TransactionItem({
         style={[
           styles.transactionAmount,
           {
-            color:
-              type === "income"
-                ? colors.income
-                : colors.expense,
+            color: type === "income" ? colors.income : colors.expense,
           },
         ]}
       >
-        {type === "income" ? "+" : "−"}{amount}
+        {type === "income" ? "+" : "−"}
+        {amount}
       </Text>
     </Pressable>
   );
